@@ -36,6 +36,24 @@ This diagram reconstructs the timing signal for a five-minute tape from the NFP 
 
 The overview shows the end of the STRESS512 WAV. The lower panel zooms in on the first 5.08 ms of DATA. The sync pattern has the opposite polarity to the opening handshake. The size of the block varies with the number of clips and markers.
 
+## How the OP-1 rebuilds the tape
+
+During a synced import, the OP-1 writes four continuous audio tracks as the TP-7 plays. The opening header tells it when to stop writing audio. It then listens for DATA to find out where the edits belong.
+
+1. **Decode the edit map.** Each track carries one bit in the sign of the signal. Together the four tracks carry four bits at a time. Two groups make one byte.
+2. **Check the map.** The OP-1 finishes writing buffered audio, then checks the byte count, CRC-32, tape length, clip boundaries and marker order before applying any cuts.
+3. **Rebuild the clips.** Each clip has a start and end position in samples. The OP-1 applies those positions to the audio already on tape. Gaps stay empty, and silence inside a clip stays part of that clip.
+4. **Restore the loop and markers.** The OP-1 applies the loop points and on/off state, saves the markers and returns the playhead to the start.
+
+For example, on track 1 of STRESS512, the first clip ends at sample 112,953 and the next starts at 123,127. The map preserves that 231 ms gap without guessing from the waveform.
+
+| Display | What to expect |
+| --- | --- |
+| **RESTORED** | The clips, loop and markers are back. |
+| **CHECK MARKERS** | The clips and loop are back, but saving the markers failed. |
+| **AUDIO ONLY** | The OP-1 detected DATA but could not apply the map. It saved one continuous clip per track. |
+| **SAVED** | The OP-1 saved the audio without detecting the final sync pattern. Expect one clip per track. |
+
 ## Stress test
 
 [Download STRESS512 for TP-7 from Google Drive](https://drive.google.com/drive/folders/1OuINBvQy1z0lCZ76Yn2IJXAuwQEN4nVa)
