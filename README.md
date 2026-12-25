@@ -24,9 +24,9 @@ The animation shows a simulated transfer at accelerated speed.
 
 Start TP-7 playback **before the opening cue**. In WAIT SYNC, the OP-1 reads a pattern embedded in all four tracks. The timing header tells it exactly when to start recording and how many samples to keep.
 
-![Four USB waveforms showing the sync pattern, timing header, checksum and first audio frame](images/handshake.svg)
+![STRESS512 opening cue and clip preview, with a four-track close-up of the sync signal and timing header](images/handshake.svg)
 
-This diagram reconstructs the timing signal for a five-minute tape from the NFP 4.9.0 encoder. The clip preview comes before this signal. The full edit map comes **after the audio**, during DATA. Keep recording until END to preserve cuts, markers and the loop.
+The upper waveform shows the opening cue and clip preview in STRESS512. The lower panel zooms in on the last 5.08 ms before the tape audio begins. The OP-1 uses this signal to align the tracks. It reads the full edit map later, during DATA.
 
 ## End of the recording
 
