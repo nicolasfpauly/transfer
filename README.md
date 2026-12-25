@@ -28,6 +28,8 @@ Start TP-7 playback **before the opening cue**. In WAIT SYNC, the OP-1 reads a p
 
 ![STRESS512 opening cue and clip preview, with a four-track close-up of the sync signal and timing header](images/handshake.svg)
 
+[Listen to OP-1 START](audio/Classic-START.wav?raw=true) · Classic cue · Mono WAV · 3.98 s
+
 The upper waveform shows the opening cue and clip preview in STRESS512. The lower panel zooms in on the last 5.08 ms before the tape audio begins. The OP-1 uses this signal to align the tracks. It reads the full edit map later, during DATA.
 
 ## End of the recording
@@ -35,6 +37,8 @@ The upper waveform shows the opening cue and clip preview in STRESS512. The lowe
 **Keep the TP-7 recording until the OP-1 shows END.** The quiet section after the music carries the edit map. Trimming it can leave you with audio only.
 
 ![STRESS512 waveform after the last audio frame, with the four-track data signature, byte count, tape duration and loop points enlarged](images/transfer-end.svg)
+
+[Listen to OP-1 END](audio/Classic-END.wav?raw=true) · Classic cue · Mono WAV · 3.70 s
 
 The overview shows the end of the STRESS512 WAV. The lower panel zooms in on the first 5.08 ms of DATA. The sync pattern has the opposite polarity to the opening handshake. The size of the block varies with the number of clips and markers.
 
@@ -55,6 +59,8 @@ For example, on track 1 of STRESS512, the first clip ends at sample 112,953 and 
 | **CHECK MARKERS** | The clips and loop are back, but saving the markers failed. |
 | **AUDIO ONLY** | The OP-1 detected DATA but could not apply the map. It saved one continuous clip per track. |
 | **SAVED** | The OP-1 saved the audio without detecting the final sync pattern. Expect one clip per track. |
+
+The Classic cues are listening previews. The diagrams show the original multichannel STRESS512 recording. Use that recording for import tests.
 
 ## Stress test
 
