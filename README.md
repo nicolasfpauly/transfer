@@ -6,6 +6,8 @@ Move all four OP-1 tape tracks to a TP-7 over USB audio and bring them back. The
 
 <img src="images/Transfer-Motion.gif" alt="Animated preview of four tracks travelling from the OP-1 to the TP-7 and back" width="640">
 
+[Open the firmware patcher](https://nicolasfpauly.github.io/transfer/) · [Installation guide](#install)
+
 ## Export
 
 Open Transfer and turn blue to point the arrow towards the TP-7. Connect the USB cable and wait for the blue arrow to stop blinking. Check that the TP-7 sees four inputs. Start recording on the TP-7 before pressing **PLAY** on the OP-1.
@@ -76,8 +78,8 @@ The WAV and its edit map have been checked offline. A full import of this stress
 
 **Original OP-1 only.** Classic 01 builds NFP 4.9.0 from Hundekraft 3.4 beta 25 with a single tape, Transfer 1.0.3 and the Classic START and END announcements. It replaces the firmware configuration, including any other custom mods. The output has been checked byte for byte offline. Testing on the OP-1 is still pending.
 
-1. [Download the offline patcher](https://github.com/nicolasfpauly/transfer/raw/refs/heads/main/patcher/Transfer-Classic01.html) and get the original **op1_246.op1** from [Teenage Engineering](https://teenage.engineering/downloads/op-1/original).
-2. Open the downloaded HTML in a recent desktop browser. Drop the unmodified R246 file onto it. Everything runs locally.
+1. Get the original **op1_246.op1** from [Teenage Engineering](https://teenage.engineering/downloads/op-1/original).
+2. [Open the patcher in your browser](https://nicolasfpauly.github.io/transfer/) and drop the unmodified R246 file into the panel. The firmware stays on your computer. For offline use, [download the HTML](https://github.com/nicolasfpauly/transfer/raw/refs/heads/main/patcher/Transfer-Classic01.html) and open it locally.
 3. Select **Save verified firmware** to download **NFP490-Classic01.op1**. The patcher checks both files with SHA-256 and never flashes the device.
 4. Back up your tapes and presets and make sure the battery is charged. Disconnect USB and wait three seconds. Hold **COM** while switching on the OP-1. Press **1** for the firmware update, connect USB and copy only the verified `.op1` file to the update drive. Eject the drive and follow the on-screen prompts. Do not switch off during the update. See the [TE-Boot guide](https://teenage.engineering/guides/op-1/original/te-boot).
 
