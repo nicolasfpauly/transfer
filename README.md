@@ -4,11 +4,13 @@ OP-1 original · Hundekraft 3.4 beta 25 · NFP 4.9.0 · 1.0.3 · [Classic 01 · 
 
 Move all four OP-1 tape tracks to a TP-7 over USB audio and bring them back. The transfer runs in real time. The TP-7 transport stays manual.
 
-<img src="images/Transfer-Motion.gif" alt="Animated preview of four tracks travelling from the OP-1 to the TP-7 and back" width="640">
-
 [Open the firmware patcher](https://nicolasfpauly.github.io/transfer/) · [Installation guide](#install)
 
 ## Export
+
+**OP-1 → TP-7**
+
+<img src="images/Transfer-Export.gif" alt="The OP-1 sends all four tape tracks to the TP-7, followed by the edit map and END cue" width="640">
 
 Open Transfer and turn blue to point the arrow towards the TP-7. Connect the USB cable and wait for the blue arrow to stop blinking. Check that the TP-7 sees four inputs. Start recording on the TP-7 before pressing **PLAY** on the OP-1.
 
@@ -16,9 +18,11 @@ Allow the end metadata to finish before stopping the TP-7. Keep the original rec
 
 ## Import
 
-**Back up the active tape and use an empty tape for testing.** Turn blue to point the arrow towards the OP-1. Play a section with audio on all four tracks. Check that all four blue USB input meters respond, then rewind the TP-7 to before the opening cue. Press REC to arm and REC again to wait for sync. Start playback on the TP-7.
+**TP-7 → OP-1**
 
 <img src="images/Transfer-Import.gif" alt="Four USB input meters responding to TP-7 playback before the OP-1 syncs and restores the tape" width="640">
+
+**Back up the active tape and use an empty tape for testing.** Turn blue to point the arrow towards the OP-1. Play a section with audio on all four tracks. Check that all four blue USB input meters respond, then rewind the TP-7 to before the opening cue. Press REC to arm and REC again to wait for sync. Start playback on the TP-7.
 
 Press STOP to cancel. If the inputs stay silent after switching direction, disconnect, select the direction again and restart if necessary. Check clips, markers and the loop after restoration. Older exports may have no early clip map. Audio Only means the structure has not been confirmed.
 
