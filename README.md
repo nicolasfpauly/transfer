@@ -20,6 +20,14 @@ Press STOP to cancel. If the inputs stay silent after switching direction, disco
 
 The animation shows a simulated transfer at accelerated speed.
 
+## How the handshake works
+
+Start TP-7 playback **before the opening cue**. In WAIT SYNC, the OP-1 reads a pattern embedded in all four tracks. The timing header tells it exactly when to start recording and how many samples to keep.
+
+![Four USB waveforms showing the sync pattern, timing header, checksum and first audio frame](images/handshake.svg)
+
+This diagram reconstructs the timing signal for a five-minute tape from the NFP 4.9.0 encoder. The clip preview comes before this signal. The full edit map comes **after the audio**, during DATA. Keep recording until END to preserve cuts, markers and the loop.
+
 ## Install
 
 [transfer.knl](dist/transfer.knl)
