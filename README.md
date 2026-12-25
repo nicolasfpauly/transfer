@@ -1,6 +1,6 @@
 # Transfer
 
-OP-1 original · Hundekraft 3.4 beta 25 · NFP 4.9.0 · 1.0.3 · private test
+OP-1 original · Hundekraft 3.4 beta 25 · NFP 4.9.0 · 1.0.3 · [Classic 01 · experimental](#install)
 
 Move all four OP-1 tape tracks to a TP-7 over USB audio and bring them back. The transfer runs in real time. The TP-7 transport stays manual.
 
@@ -60,7 +60,7 @@ For example, on track 1 of STRESS512, the first clip ends at sample 112,953 and 
 | **AUDIO ONLY** | The OP-1 detected DATA but could not apply the map. It saved one continuous clip per track. |
 | **SAVED** | The OP-1 saved the audio without detecting the final sync pattern. Expect one clip per track. |
 
-The Classic cues are listening previews. The diagrams show the original multichannel STRESS512 recording. Use that recording for import tests.
+The Classic previews let you hear the announcements used in Classic 01. The diagrams show the original multichannel STRESS512 recording. Use that recording for import tests.
 
 ## Stress test
 
@@ -74,11 +74,16 @@ The WAV and its edit map have been checked offline. A full import of this stress
 
 ## Install
 
-[transfer.knl](dist/transfer.knl)
+**Original OP-1 only.** Classic 01 builds NFP 4.9.0 from Hundekraft 3.4 beta 25 with a single tape, Transfer 1.0.3 and the Classic START and END announcements. It replaces the firmware configuration, including any other custom mods. The output has been checked byte for byte offline. Testing on the OP-1 is still pending.
 
-Requires the NFP 4.9.0 Transfer API. This KNL draws the panel and maps the controls. USB audio, track access, synchronisation and metadata live in the matching firmware. Installing the KNL alone cannot add these services to stock HK.
+1. [Download the offline patcher](https://github.com/nicolasfpauly/transfer/raw/refs/heads/main/patcher/Transfer-Classic01.html) and get the original **op1_246.op1** from [Teenage Engineering](https://teenage.engineering/downloads/op-1/original).
+2. Open the downloaded HTML in a recent desktop browser. Drop the unmodified R246 file onto it. Everything runs locally.
+3. Select **Save verified firmware** to download **NFP490-Classic01.op1**. The patcher checks both files with SHA-256 and never flashes the device.
+4. Back up your tapes and presets and make sure the battery is charged. Disconnect USB and wait three seconds. Hold **COM** while switching on the OP-1. Press **1** for the firmware update, connect USB and copy only the verified `.op1` file to the update drive. Eject the drive and follow the on-screen prompts. Do not switch off during the update. See the [TE-Boot guide](https://teenage.engineering/guides/op-1/original/te-boot).
 
-These are experimental builds for the original OP-1. Keep a copy of your previous plugin before replacing it. In [Qennel](https://github.com/nicolasfpauly/Qennel), apply the selected file or files, restart and check that each one is loaded. Compatibility with unmodified Hundekraft is unverified.
+Transfer is included. If you already have the matching NFP 4.9.0 Transfer API and only need the panel, use [transfer.knl](dist/transfer.knl) with [Qennel](https://github.com/nicolasfpauly/Qennel). The standalone plugin requires firmware support for USB audio, tape access, sync and metadata.
+
+[Classic 01 changes and build instructions](patcher/Classic01-source.zip) · [Required HK beta 25 source](patcher/hundekraft-3.4-beta-25-source.tar.gz) · [Checksums](patcher/SHA256SUMS) · [STRESS512 test tape](#stress-test)
 
 ## Build
 
