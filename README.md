@@ -16,9 +16,11 @@ Allow the end metadata to finish before stopping the TP-7. Keep the original rec
 
 **Back up the active tape and use an empty tape for testing.** Turn blue to point the arrow towards the OP-1. Check all four input levels, then cue the TP-7 before the start message. Press REC to arm and REC again to wait for sync. Start playback on the TP-7.
 
+<img src="images/Transfer-Import.gif" alt="TP-7 sending four tracks back to the OP-1, from WAIT SYNC to RESTORED" width="640">
+
 Press STOP to cancel. If the inputs stay silent after switching direction, disconnect, select the direction again and restart if necessary. Check clips, markers and the loop after restoration. Older exports may have no early clip map. Audio Only means the structure has not been confirmed.
 
-The animation shows a simulated transfer at accelerated speed.
+Both animations show simulated transfers at accelerated speed.
 
 ## How the handshake works
 
