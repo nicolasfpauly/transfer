@@ -32,21 +32,21 @@ Both animations show simulated transfers at accelerated speed.
 
 Start TP-7 playback **before the opening cue**. In WAIT SYNC, the OP-1 reads a pattern embedded in all four tracks. The timing header tells it exactly when to start recording and how many samples to keep.
 
-![STRESS512 opening cue and clip preview, with a four-track close-up of the sync signal and timing header](images/handshake.svg)
+![Classic 01 opening beep, spoken OP-1 START, signature and preview before tape audio at about 3.665 s, with four-track sync enlarged](images/handshake.svg)
 
-[Listen to OP-1 START](audio/Classic-START.wav?raw=true) · Classic cue · Mono WAV · 3.98 s
+[Listen to OP-1 START](audio/Classic-START.wav?raw=true) · Listening preview · Mono WAV · 3.985 s
 
-The upper waveform shows the opening cue and clip preview in STRESS512. The lower panel zooms in on the last 5.08 ms before the tape audio begins. The OP-1 uses this signal to align the tracks. It reads the full edit map later, during DATA.
+**Tape audio begins about 3.665 s after the opening beep.** The START preview above includes a 500 ms ending for listening. Classic 01 replaces that ending with 179.95 ms of clip preview and sync. The enlarged view shows the final 5.08 ms that align the four tracks. USB scheduling can add a short pause before the preview.
 
 ## End of the recording
 
 **Keep the TP-7 recording until the OP-1 shows END.** The quiet section after the music carries the edit map. Trimming it can leave you with audio only.
 
-![STRESS512 waveform after the last audio frame, with the four-track data signature, byte count, tape duration and loop points enlarged](images/transfer-end.svg)
+![Classic 01 with 512 clips and 32 markers. DATA starts at 92.88 ms and the closing cue with OP-1 END runs from 868.57 ms to 3.701 s](images/transfer-end.svg)
 
-[Listen to OP-1 END](audio/Classic-END.wav?raw=true) · Classic cue · Mono WAV · 3.70 s
+[Listen to OP-1 END](audio/Classic-END.wav?raw=true) · Listening preview · Mono WAV · 3.701 s
 
-The overview shows the end of the STRESS512 WAV. The lower panel zooms in on the first 5.08 ms of DATA. The sync pattern has the opposite polarity to the opening handshake. The size of the block varies with the number of clips and markers.
+**With 512 clips and 32 markers, the closing sequence lasts 3.701 s.** After a 92.88 ms gap, DATA takes 775.69 ms. The closing cue starts at 868.57 ms and includes the spoken “OP-1 END”. The zoom shows the first 5.08 ms of DATA, with sync polarity reversed. Fewer clips or markers shorten DATA and bring the voice forward.
 
 ## How the OP-1 rebuilds the tape
 
@@ -66,7 +66,7 @@ For example, on track 1 of STRESS512, the first clip ends at sample 112,953 and 
 | **AUDIO ONLY** | The OP-1 detected DATA but could not apply the map. It saved one continuous clip per track. |
 | **SAVED** | The OP-1 saved the audio without detecting the final sync pattern. Expect one clip per track. |
 
-The Classic previews let you hear the announcements used in Classic 01. The diagrams show the original multichannel STRESS512 recording. Use that recording for import tests.
+The diagrams combine the Classic 01 firmware cues with the STRESS512 tape and edit map. The downloadable eight-channel test recording still has the earlier cues. Use that recording for import tests.
 
 ## Stress test
 
