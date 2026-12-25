@@ -28,6 +28,24 @@ Start TP-7 playback **before the opening cue**. In WAIT SYNC, the OP-1 reads a p
 
 This diagram reconstructs the timing signal for a five-minute tape from the NFP 4.9.0 encoder. The clip preview comes before this signal. The full edit map comes **after the audio**, during DATA. Keep recording until END to preserve cuts, markers and the loop.
 
+## End of the recording
+
+**Keep the TP-7 recording until the OP-1 shows END.** The quiet section after the music carries the edit map. Trimming it can leave you with audio only.
+
+![STRESS512 waveform after the last audio frame, with the four-track data signature, byte count, tape duration and loop points enlarged](images/transfer-end.svg)
+
+The overview shows the end of the STRESS512 WAV. The lower panel zooms in on the first 5.08 ms of DATA. The sync pattern has the opposite polarity to the opening handshake. The size of the block varies with the number of clips and markers.
+
+## Stress test
+
+[Download STRESS512 for TP-7 from Google Drive](https://drive.google.com/drive/folders/1OuINBvQy1z0lCZ76Yn2IJXAuwQEN4nVa)
+
+Use **TRANSFER-STRESS512.wav** on its own. The ZIP contains the same WAV, instructions and a reference map. Play the original eight-channel file from the beginning without trimming, normalising or downmixing it.
+
+Back up your work and follow the [import steps](#import) on **one empty, stopped tape**. After RESTORED, check for five minutes of audio, 128 clips on each of the four tracks (512 total), 32 markers and a loop from **01:36 to 01:52**.
+
+The WAV and its edit map have been checked offline. A full import of this stress test on hardware is still unverified.
+
 ## Install
 
 [transfer.knl](dist/transfer.knl)
