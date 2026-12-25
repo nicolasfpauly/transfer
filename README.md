@@ -28,7 +28,7 @@ Allow the end metadata to finish before stopping the TP-7. Keep the original rec
 
 Press STOP to cancel. If the inputs stay silent after switching direction, disconnect, select the direction again and restart if necessary. Check clips, markers and the loop after restoration. Older exports may have no early clip map. Audio Only means the structure has not been confirmed.
 
-Host previews use simulated track data and an approximation of the device font.
+Host previews use simulated track data with OG UI Rounded V5 on a 320 × 160 grid.
 
 ## Install
 
