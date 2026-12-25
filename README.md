@@ -66,13 +66,13 @@ For example, on track 1 of STRESS512, the first clip ends at sample 112,953 and 
 | **AUDIO ONLY** | The OP-1 detected DATA but could not apply the map. It saved one continuous clip per track. |
 | **SAVED** | The OP-1 saved the audio without detecting the final sync pattern. Expect one clip per track. |
 
-The diagrams combine the Classic 01 firmware cues with the STRESS512 tape and edit map. The downloadable eight-channel test recording still has the earlier cues. Use that recording for import tests.
+The eight-channel STRESS512 test recording now includes the Classic 01 START and END cues shown above. Use the full recording for import tests.
 
 ## Stress test
 
 [Download STRESS512 for TP-7 from Google Drive](https://drive.google.com/drive/folders/1OuINBvQy1z0lCZ76Yn2IJXAuwQEN4nVa)
 
-Use **TRANSFER-STRESS512.wav** on its own. The ZIP contains the same WAV, instructions and a reference map. Play the original eight-channel file from the beginning without trimming, normalising or downmixing it.
+Use **TRANSFER-STRESS512.wav** on its own. The file runs for **5:07.366**, including five minutes of tape audio from **0:03.665** to **5:03.665**. The ZIP contains the same WAV, instructions and a reference map. Play the original eight-channel file from the beginning without trimming, normalising or downmixing it.
 
 Back up your work and follow the [import steps](#import) on **one empty, stopped tape**. After RESTORED, check for five minutes of audio, 128 clips on each of the four tracks (512 total), 32 markers and a loop from **01:36 to 01:52**.
 
