@@ -1,8 +1,11 @@
-/* NFP Transfer 1.0.3, OP-1 OG. GPL-3.0-or-later with OP-1 firmware permission.
- * Based on Hundekraft SDK and NFP REEL. No USB, disk or tape writes here. */
+/* NFP Transfer 2.0.0, OP-1 OG. GPL-3.0-or-later with OP-1 firmware permission.
+ * Based on Hundekraft SDK and NFP REEL. The USB endpoints stay in the firmware. */
 #include "../../op1_synth.h"
 #include "../../op1_feature.h"
-#include "../../screens/transfer_api.h"
+#include "transfer_api.h"
+#include "../../screens/usb4.h"
+static usb4_control usb;
+static int usb_flags(void){return usb?usb(USB4_STATE,0):0;}
 #include "../../seq/seq_text.h"
 #include "../../screens/ntext.h"
 #include "sp43_panel.h"
@@ -11,7 +14,7 @@
 static const uint8_t c_white[]={255,255,255,255},c_red[]={255,57,90,255},
  c_blue[]={71,207,255,255},c_green[]={0,237,149,255},c_black[]={0,0,0,255},
  c_grey[]={166,181,184,255},c_dim[]={38,36,53,255},lamp[]={255,79,69,255},
- lavender[]={215,215,255,255},ghost[]={51,51,51,255};
+ lavender[]={215,215,255,255};
 static kb_text rv_text[7];
 static void rv_label(void*r,int id,int x,int y,int size,const char*s,const uint8_t*c,int align){
     int w=kb_tset(&rv_text[id],size,s,c);
@@ -153,12 +156,7 @@ static void result(void*r,const char*s,int saving){
   bar(r,x-1,77,2,6,lavender);bar(r,x-1,85,2,2,lavender);
  }
 }
-/* R246 device configuration flag, same getter as kennel/kn_midi.c.
- * USB configured != audio streaming. Never read peripheral registers in draw.
- * Prefer a versioned field in transfer_view when the host API evolves. */
-#ifndef TRANSFER_SIM
-static int usb_configured(void){return ((int (*)(int))0x01A69360)(0)!=0;}
-#endif
+static int usb_configured(void){return usb&&usb(USB4_CONFIGURED,0);}
 static const uint8_t disconnected[]={77,77,77,255};
 static void link_arrow(void *r,int in,int pending,int linked){
  static unsigned epoch;
@@ -231,6 +229,36 @@ static void draw(void*r,const transfer_view*v){
 static int trigger(int in,int key){return key==(in?0x21:0x22);}
 static int direction(int knob,int delta){return knob||!delta?-1:delta<0;}
 static const transfer_ops ops={1,draw,trigger,direction};
-static void event(int id,int32_t arg){(void)arg;if(id==OP1_EV_REGISTER)kn_transfer_register(&ops);}
+
+#include "spool.h"
+static int rx_packet(const uint8_t *p,unsigned frames){
+    if(!sp.open||!sp.input)return 1;
+    if(!p){if(sp.state==SP_REC)sp.fault=5;return 1;}
+    if(sp.state==SP_REC)sp_receive(p,frames);
+    for(unsigned i=0;i<frames;i++,p+=16)for(unsigned t=0;t<4;t++){
+        int v=(int16_t)(p[4*t]|p[4*t+1]<<8);
+        unsigned peak=v<0?-v:v;
+        if(peak>di.level[2*t])di.level[2*t]=peak;
+    }
+    di.count++;
+    return (sd.locked||sp.seeking||(!sp.manual&&sp.wr>=sp.end))&&(sp.state==SP_REC||sp.state==SP_DRAIN);
+}
+static const usb4_client client={1,sd_emit,rx_packet};
+static void event(int id,int32_t arg){
+    if(id==OP1_EV_REGISTER)usb=op1_usb4_bind(&client);
+    if(!usb)return;
+    if(id==OP1_EV_SERVICE&&(sp.open||sw_exit))spool_service();
+    if((id==OP1_EV_DISK&&arg)||(id==OP1_EV_TAPE_SWITCH&&(arg&65536))){
+        if(sp.open){sp.abort=1;sp.stop=1;sp.fault=2;}
+    }
+}
+static int input(const op1_input *in){
+    if(!usb)return 0;
+    shift_held=in->shift;
+    if(in->type==OP1_IN_KEY)return spool_key(in->code,in->pressed,in->mode);
+    if(in->type==OP1_IN_KNOB&&sp.open)return spool_turn(in->code,in->delta);
+    return 0;
+}
+static void paint(void *r,int32_t screen){(void)screen;if(sp.open)spool_draw(r);}
 static const char *const claims[]={"key:album:transfer",0};
-const op1_feature_t FEATURE_transfer={.api=OP1_FEATURE_API,.priority=605,.name="transfer",.event=event,.claims=claims};
+const op1_feature_t FEATURE_transfer={.api=OP1_FEATURE_API,.priority=605,.name="transfer",.event=event,.input=input,.overlay=paint,.claims=claims};

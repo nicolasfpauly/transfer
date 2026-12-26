@@ -1,0 +1,1 @@
+{"name":"transfer","version":"2.0.0","kind":"feature","symbol":"FEATURE_transfer","loadable":true,"sources":["transfer.c"],"claims":["key:album:transfer"]}

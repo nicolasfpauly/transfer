@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Transfer 2.0.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111214;color:#f7f7f6;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:740px;margin:auto;padding:6vh 24px 30px}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,small,footer,.mono{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1px}header{padding-bottom:16px;border-bottom:1px solid #47484d}h1{font-size:clamp(44px,10vw,82px);line-height:1;letter-spacing:-.055em;margin:36px 0 12px}p{color:#c4c8cf;margin:10px 0 22px}strong{color:white}.blue{color:#58d6ff}#zone{border:1px dashed #81878e;border-radius:14px;padding:28px 16px;background:#090a0c;text-align:center}.over{outline:3px solid #58d6ff}button,a{display:inline-block;font:600 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#091018;background:#58d6ff;border:none;padding:15px 24px;border-radius:30px;cursor:pointer;text-decoration:none}button:disabled{opacity:.55}button:hover,a:hover{background:white}a{background:#65f0c5}[hidden]{display:none!important}svg{display:block;width:242px;max-width:90%;margin:0 auto 22px}#msg{overflow-wrap:anywhere;margin:15px 0 0;color:#ebedf0;font-size:14px}#msg.err{color:#ffb456}progress{width:80%;accent-color:#58d6ff;height:7px}details{border-top:1px solid #47484d;padding-top:17px;margin:25px 0;font-size:14px}summary{cursor:pointer}code{overflow-wrap:anywhere;color:#c4c8cf}footer{color:#adb4bf}li{padding-bottom:5px}
+</style></head><body><main>
+<header><span>OP-1 ORIGINAL　/　TRANSFER</span><span class="blue">2.0.0　·　EXPERIMENTAL</span></header>
+<h1>Firmware patcher</h1>
+<p>Build <strong>Hundekraft 3.4 beta 27</strong> with Transfer 2.0.0, Classic START and END cues and a four-track USB audio bridge. Single tape. Stock Strip. Awaiting hardware tests.</p>
+<section id="zone">
+<svg viewBox="0 0 244 64" fill="none" stroke="#f6f6f6" stroke-width="2" aria-hidden="true"><rect x="1" y="6" width="138" height="52" rx="6"/><path d="M10 34H130M10 45H130M20 34V53M30 34V53M40 34V53M50 34V53M60 34V53M70 34V53M80 34V53M90 34V53M100 34V53M110 34V53M120 34V53" stroke-width="1"/><rect x="12" y="14" width="34" height="14" rx="1" stroke-width="1"/><circle cx="61" cy="21" r="6" stroke="#58d6ff"/><circle cx="81" cy="21" r="6" stroke="#65f0c5"/><circle cx="101" cy="21" r="6"/><circle cx="121" cy="21" r="6" stroke="#ff6857"/><path d="M150 32H183M174 23L183 32L174 41" stroke="#58d6ff"/><rect x="195" y="1" width="47" height="62" rx="5"/><circle cx="218.5" cy="26" r="18"/><circle cx="218.5" cy="26" r="4"/><path d="M218.5 12V19M202 51H235M212 51V62M224 51V62"/></svg>
+<input type="file" id="pick" hidden accept=".op1"><button id="choose">Choose op1_246.op1</button>
+<a id="save" hidden download="Transfer-2.0.0-HK27.op1">Save verified firmware</a>
+<div id="msg" role="status" aria-live="polite">Or drop the original R246 file here. Everything runs on this device.</div>
+<progress id="bar" max="100" hidden></progress></section>
+<p>For the original OP-1 only. The OP-1 field and previously patched builds are incompatible. This tool only creates a file.</p>
+<details><summary>Before installing</summary><ol><li>Back up your tapes, presets and plugins. Keep your previous firmware.</li><li>Use stable power. Open TE-Boot, select firmware update and copy only the verified .op1 file. Eject and follow the device prompts.</li><li>Transfer is included. Remove older user-installed transfer.knl copies first. Test export with a short tape first. Use an empty tape for import.</li></ol>Expected output SHA-256<br><code>__TARGET_SHA__</code></details>
+<footer><span>NFP　/　HUNDEKRAFT　/　OP1R</span><span>OFFLINE　·　NO USB ACCESS</span></footer>
+<noscript>Enable JavaScript in a current desktop browser to build the file.</noscript>
+</main>
+<script id="engine" type="text/plain">/*engine*/</script>
+<script>
+const el=id=>document.getElementById(id),zone=el('zone'),pick=el('pick'),choose=el('choose'),save=el('save'),msg=el('msg'),bar=el('bar');
+let worker,url;
+function reset(error){
+ if(worker)worker.terminate();worker=null;
+ choose.disabled=false;bar.hidden=true;
+ if(error){msg.textContent=error;msg.className='err'}
+}
+function processFile(file){
+ if(!file||worker)return;
+ if(url)URL.revokeObjectURL(url);save.hidden=true;save.removeAttribute('href');choose.hidden=false;
+ if(file.size!==13039128)return reset('Wrong file size. Choose the original R246 firmware.');
+ if(!window.crypto?.subtle||!window.DecompressionStream)return reset('Open this file in an up-to-date desktop browser.');
+ msg.className='';choose.disabled=true;msg.textContent='Verifying R246…';bar.hidden=false;bar.value=2;
+ try{
+ const script=el('engine').textContent+`
+ self.onmessage=async e=>{try{
+ let bytes=await build(new Uint8Array(await e.data.arrayBuffer()),(percent,label)=>postMessage({percent,label}));
+ postMessage({bytes},[bytes.buffer])
+ }catch(e){postMessage({error:e.message})}}`;
+ let w=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+ worker=new Worker(w);URL.revokeObjectURL(w);
+ worker.onerror=()=>reset('Could not run the offline worker. Open the downloaded HTML in a desktop browser.');
+ worker.onmessage=({data})=>{
+ if(data.error)return reset(data.error);
+ if(!data.bytes){bar.value=data.percent;msg.textContent=data.label+'…';return}
+ url=URL.createObjectURL(new Blob([data.bytes],{type:'application/octet-stream'}));save.href=url;save.hidden=false;choose.hidden=true;
+ msg.textContent='Transfer-2.0.0-HK27.op1 · SHA-256 verified';reset()
+ };
+ worker.postMessage(file)
+ }catch(e){reset(e.message)}
+}
+choose.onclick=()=>pick.click();pick.onchange=()=>{processFile(pick.files[0]);pick.value=''};
+document.ondragover=e=>e.preventDefault();document.ondrop=e=>e.preventDefault();
+zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};zone.ondragleave=()=>zone.classList.remove('over');
+zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');processFile(e.dataTransfer.files[0])}
+</script></body></html>

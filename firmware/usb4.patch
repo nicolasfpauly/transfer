@@ -1,0 +1,226 @@
+--- a/link.ld
++++ b/link.ld
+@@ -285,6 +285,8 @@
+   _midi_apply_fx = 0x019CD104;     /* FX object (vtable 0x0191086C) */
+   _midi_apply_drum = 0x019CD048;   /* drum object (vtable 0x0191084C) */
+   .hook_usbdesc 0x01A6ED96 : { KEEP(*(.hook_usbdesc)) }
++  .hook_nfplimit 0x01A694CC : { KEEP(*(.hook_nfplimit)) }
++  .hook_nfpin 0x019E1164 : { KEEP(*(.hook_nfpin)) }
+   .hook_usbiso1 0x019E151C : { KEEP(*(.hook_usbiso1)) }
+   .hook_usbiso2 0x019E161C : { KEEP(*(.hook_usbiso2)) }
+   .hook_usbiso3 0x019E1812 : { KEEP(*(.hook_usbiso3)) }
+--- a/hook.S
++++ b/hook.S
+@@ -1191,7 +1191,28 @@
+ 	.global __hook_usbdesc
+ __hook_usbdesc:
+ 	call _usb6_desc_init;
+-	.section .hook_usbiso1,"ax"
++	.section .hook_nfplimit,"ax"
++    .global __hook_nfplimit
++__hook_nfplimit:
++    R2 = 0x2e1 (X);
++    .section .hook_nfpin,"ax"
++    .global __hook_nfpin
++__hook_nfpin:
++    jump.l _nfp_rx_entry;
++    .text
++    .align 4
++    .global _nfp_rx_entry
++_nfp_rx_entry:
++    R0 = R7;
++    call _nfp_receive;
++    R7 = R0;
++    P0.L = _nfp_packet;
++    P0.H = _nfp_packet;
++    R0 = [P0];
++    P1.L = 0x118e;
++    P1.H = 0x019e;
++    JUMP (P1);
++    .section .hook_usbiso1,"ax"
+ 	.global __hook_usbiso1
+ __hook_usbiso1:
+ 	call _usb6_iso_in_silent;
+--- a/make_firmware.py
++++ b/make_firmware.py
+@@ -264,6 +264,8 @@
+          0x01A85C8A: ('hook_midicc', bytes.fromhex('ffe381f9')),         # VoiceCtl::on_midi_rx: CALL midi_message (CC)
+          0x019E39D6: ('hook_midistart', bytes.fromhex('03e3fdd6')),      # midi_rx_parse FA: CALL reset beat counters
+          0x01A6ED96: ('hook_usbdesc', bytes.fromhex('ffe3adda')),        # USB init: CALL usb_audio::desc_init (6 ch)
++         0x019E1164: ('hook_nfpin', bytes.fromhex('23e1aa2a')),
++         0x01A694CC: ('hook_nfplimit', bytes.fromhex('22e11401')),
+          0x019E151C: ('hook_usbiso1', bytes.fromhex('04e3ac47')),        # usb_class_event_cb: iso IN, first packet
+          0x019E161C: ('hook_usbiso2', bytes.fromhex('04e32c47')),        # .. iso IN (data)
+          0x019E1812: ('hook_usbiso3', bytes.fromhex('04e33146')),        # .. iso IN (start-up, zero-filled)
+--- a/kennel/kn_exports.c
++++ b/kennel/kn_exports.c
+@@ -53,6 +53,7 @@
+ 
+ void *read_fx_param_safe(int slot, int pos);
+ #include "../op1_disk.h"
++#include "../screens/usb4.h"
+ #include "kn_fxpre.h"                                 /* kn_fxp_register (kennel/kn_presets.c) */
+ #include "kn_scenes.h"                                /* kn_scene_register, kn_scene_arm, kn_scene_rows (kennel/kn_scene_hook.c) */
+ #include "kn_seqpre.h"                                /* kn_sp_scene_get / put */
+@@ -238,6 +239,7 @@
+     { "_sm_ps_prof",          (uint32_t)&sm_ps_prof },
+     { "_sm_dp_prof",          (uint32_t)&sm_dp_prof },
+     { "_sm_db_err",           (uint32_t)&sm_db_err },
++    { "_op1_usb4_bind", (uint32_t)op1_usb4_bind },
+     { "_usb_tracks_live",     (uint32_t)&usb_tracks_live },   /* usbout (screens/usbtrack.c, settings_store.c) */
+     { "_usbout_save",         (uint32_t)usbout_save },
+     { "_op1_countin_register", (uint32_t)op1_countin_register },
+--- a/screens/usbtrack.c
++++ b/screens/usbtrack.c
+@@ -676,14 +676,16 @@
+ /* CALL @0x01A6ED96: after the stock template fill, widen the to-host stream (6 channels, or TRACKS MONO's 8) */
+ extern int usbout_load(void);                                       /* screens/settings_store.c: saved setting (also sets usb_oplab) */
+ extern uint8_t usb_oplab, usb_oplab_live;                           /* screens/settings_store.c: OP-LAB (R242 layout) */
++#include "usb4_impl.h"
+ int usb6_desc_init(void)
+ {
+     int r = USB_DESC_INIT();
+-    usb_tracks_live = (uint8_t)usbout_load();
++    int target=sw_target;
++    if(target==-2){reel_normal=(uint8_t)usbout_load();target=usb_oplab?-1:usb4_mode;}
+     uint8_t *ac  = *(uint8_t **)(*(uintptr_t *)0x018FF308 + 0x0C);  /* AudioControl templates (0x018C1C68) */
+     uint8_t *fmt = *(uint8_t **)(*(uintptr_t *)0x018FF318 + 0x24);  /* to-host AS templates (0x018C1A38) */
+-    usb_4trk_live = (uint8_t)(usb_tracks_live == 3 && !usb_oplab);   /* TRACKS MONO: 8 ch 16 bit, else 6 ch 24 bit */
+-    usb_fmt_patch(ac, fmt, (volatile uint16_t *)0x018FF1CA, usb_4trk_live);   /* IT 11, FORMAT_TYPE I, EP 0x86 */
++    uint8_t *rx=*(uint8_t **)(*(uintptr_t *)0x018FF328+36);
++    sw_layout(ac,fmt,rx,(volatile uint16_t *)0x018FF1CA,(volatile uint16_t *)0x018FF24E,target);
+     usb_oplab_live = usb_oplab;                                      /* the table words are rewritten at every start */
+     if (usb_oplab) { usb_midionly(); usb_tracks_live = 0; }          /* no USB audio: skip the track work */
+     else {                                                           /* stock (after an OP-LAB start, e.g. disk mode) */
+@@ -748,7 +750,13 @@
+ {
+     int frames = bytes / 6;
+     if (frames > 46) frames = 46;
++    if(di.live){
++        if(frames<0)frames=0;
++        for(int i=0;i<frames*4;i++)usb6_pkt[i]=0;
++        return USB_ISO_IN(dev,usb6_pkt,frames*4);
++    }
+     const int n = usb_pack(usb6_pkt, buf, frames, (const int16_t (*)[TR_N])usb6_ring, RING_RD - (uint32_t)frames, silent, usb_4trk_live);
++    if(usb4_owner&&usb4_mode==0&&usb_4trk_live&&frames>0)usb4_owner->send(usb6_pkt,(unsigned)frames);
+     return USB_ISO_IN(dev, usb6_pkt, n);
+ }
+ int usb6_iso_in(void *dev, const uint8_t *buf, int bytes) { return iso_build(dev, buf, bytes, 0); }
+--- /dev/null
++++ b/screens/usb4.h
+@@ -0,0 +1,13 @@
++/* Transfer USB 4 x dual mono, 44.1 kHz. All callbacks are synchronous.
++ * Buffers are borrowed for one USB packet only. One owner until reboot. */
++#pragma once
++#include <stdint.h>
++enum { USB4_STATE, USB4_DETACH, USB4_ATTACH, USB4_LAYOUT, USB4_CONFIGURED };
++enum { U4_HOST=1,U4_DISK=2,U4_POWER=4,U4_VBUS=8,U4_MIDI=16,U4_IN=32,U4_OUT=64 };
++typedef struct {
++    uint32_t version;
++    void (*send)(uint8_t *packet,unsigned frames);
++    int (*receive)(const uint8_t *packet,unsigned frames);
++} usb4_client;
++typedef int (*usb4_control)(int command,int value);
++usb4_control op1_usb4_bind(const usb4_client *);
+--- /dev/null
++++ b/screens/usb4_impl.h
+@@ -0,0 +1,99 @@
++/* USB endpoint selection only. No tape, graphics or plugin-owned storage. */
++#include "usb4.h"
++static const usb4_client *usb4_owner;
++static volatile int usb4_mode=-1;
++static volatile uint8_t reel_normal;
++#define SP_DISK (*(volatile uint8_t *)0xFF906EF9)
++struct direct_state { volatile uint32_t live,count,bad,bytes,level[8],diff; };
++static struct direct_state di;
++const uint8_t * volatile nfp_packet;
++static uint8_t stereo24[46*6] __attribute__((aligned(4)));
++static void direct_init(uint8_t *ac,uint8_t *rx,volatile uint16_t *maxp,int four){
++    di.live=0;di.diff=di.count=di.bad=di.bytes=0;
++    for(int i=0;i<8;i++)di.level[i]=0;
++    *maxp=276;
++    if(!four||!rx||ac[0x41]!=2||rx[0x3d]!=2||rx[0x3e]!=3||rx[0x3f]!=24)return;
++    ac[0x41]=8;rx[0x3d]=8;rx[0x3e]=2;rx[0x3f]=16;*maxp=736;
++    di.live=1;
++}
++/* Limit the return stream to two silent slots to avoid feedback and
++ * reserve bus time for the eight 16-bit channels arriving from the host. */
++static void direct_return(uint8_t *ac,uint8_t *fmt,volatile uint16_t *maxp){
++    ac[0xb1]=fmt[0x3d]=2;fmt[0x3e]=2;fmt[0x3f]=16;*maxp=184;
++}
++static void sw_layout(uint8_t *ac,uint8_t *tx,uint8_t *rx,volatile uint16_t *ot,volatile uint16_t *in,int input){
++    if(rx){ac[65]=rx[61]=2;rx[62]=3;rx[63]=24;}
++    tx[62]=3;tx[63]=24;
++    direct_init(ac,rx,in,input==1);
++    if(input==1&&di.live)direct_return(ac,tx,ot);
++    else usb_fmt_patch(ac,tx,ot,input==0||(input<0&&reel_normal==3&&!usb_oplab));
++    usb_tracks_live=input<0?reel_normal:input?5:3;
++    usb_4trk_live=input==0||(input<0&&reel_normal==3&&!usb_oplab);
++}
++#include "../kennel/kn_usbh_regs.h"
++extern uint8_t usb_oplab,usb_oplab_live;
++#define SP_POWER (*(volatile uint16_t *)U_POWER)
++#define SP_HOST (*(volatile uint16_t *)U_DEVCTL & DEV_HOST)
++static void sp_conn(int on){
++    uint32_t m;
++    __asm__ volatile("cli %0;" : "=d"(m) : : "memory");
++    if(!SP_HOST)SP_POWER=(uint16_t)((SP_POWER&~128u)|(on?128u:0u));
++    __asm__ volatile("ssync; sti %0;" : : "d"(m) : "memory");
++}
++#define SW_VBUS ((*(volatile uint16_t *)U_DEVCTL & DEV_VBUS)!=0)
++/* The class driver builds a configuration at startup. Restart only
++   the native audio/MIDI device after detach, never the disk driver.
++   Same audio stop, audio init and MIDI setup sequence as stock R246. */
++#define SW_AUDIO_STOP ((void(*)(void))0x01A6EE0C)
++#define SW_AUDIO_START ((int(*)(void))0x01A6ED54)
++#define SW_MIDI_INIT ((void(*)(void))0x019E2D84)
++#define SW_DRIVER (*(volatile int32_t*)0x018C1EAC)
++static volatile int sw_target=-2;
++static int sp_profile(int input){
++    if(SP_HOST||SP_DISK||(SP_POWER&128)||usb_oplab_live||SW_DRIVER!=1)return 0;
++    sw_target=input;
++    SW_AUDIO_STOP();
++    int ok=SW_AUDIO_START();
++    sw_target=-2;
++    if(!ok)return 0;
++    SW_MIDI_INIT();
++    return input<0?(!di.live&&usb_4trk_live==(reel_normal==3)&&usb_tracks_live==reel_normal):
++        input?(di.live&&usb_tracks_live==5):(usb_4trk_live&&usb_tracks_live==3);
++}
++
++static int usb4_ctl(int cmd,int value){
++    if(cmd==USB4_STATE)return (SP_HOST?U4_HOST:0)|(SP_DISK?U4_DISK:0)|
++        (SP_POWER&128?U4_POWER:0)|(SW_VBUS?U4_VBUS:0)|(usb_oplab_live?U4_MIDI:0)|
++        (di.live?U4_IN:0)|(usb4_mode==0&&usb_4trk_live?U4_OUT:0);
++    if(cmd==USB4_CONFIGURED)return ((int (*)(int))0x01A69360)(0)!=0;
++    if(SP_HOST||SP_DISK||usb_oplab_live)return 0;
++    if(cmd==USB4_DETACH||cmd==USB4_ATTACH){sp_conn(cmd==USB4_ATTACH);return 1;}
++    if(cmd!=USB4_LAYOUT||value< -1||value>1)return 0;
++    if(!sp_profile(value))return 0;
++    usb4_mode=value;
++    return 1;
++}
++usb4_control op1_usb4_bind(const usb4_client *ops){
++    if(!ops||ops->version!=1||!ops->receive||!ops->send||usb4_owner)return 0;
++    usb4_owner=ops;
++    return usb4_ctl;
++}
++int nfp_receive(int bytes){
++    const uint8_t *p=((const uint8_t *(*)(void))0x01A693A8)();
++    nfp_packet=p;
++    if(!p||bytes<=0)return 0;
++    if(!di.live)return (bytes>276?276:bytes)/6;
++    if(bytes<688||bytes>736||(bytes&15)){
++        if(usb4_owner)usb4_owner->receive(0,0);
++        return 0;
++    }
++    int mute=!usb4_owner||usb4_owner->receive(p,(unsigned)bytes>>4);
++    for(int i=0;i<bytes/16;i++,p+=16){
++        uint8_t *out=stereo24+6*i;
++        out[0]=out[3]=0;
++        out[1]=mute?0:p[0];out[2]=mute?0:p[1];
++        out[4]=mute?0:p[2];out[5]=mute?0:p[3];
++    }
++    nfp_packet=stereo24;
++    return bytes/16;
++}

@@ -14,5 +14,4 @@ typedef struct {
  int (*trigger)(int input,int key);
  int (*direction)(int knob,int delta);
 } transfer_ops;
-extern int kn_transfer_register(const transfer_ops*);
 #endif
