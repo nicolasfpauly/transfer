@@ -4,7 +4,7 @@ OP-1 original · Hundekraft 3.4 beta 27 · [Transfer 2.0.0 · experimental](#ins
 
 Move all four OP-1 tape tracks to a TP-7 over USB audio and bring them back. The transfer runs in real time. The TP-7 transport stays manual.
 
-[Open the firmware patcher](https://nicolasfpauly.github.io/transfer/) · [Installation guide](#install)
+[Open the firmware patcher](https://nicolasfpauly.github.io/transfer.knl/) · [Installation guide](#install)
 
 ## Export
 
@@ -86,13 +86,13 @@ The WAV and its edit map have been checked offline. A full import of this stress
 The firmware patch handles USB device profiles and packets. The plugin now runs the entire transfer, including sync and four-track writes through HK’s tape API. Strip is unchanged and retains its insert slots. The plugin cannot load on unmodified beta 27 or Classic 01.
 
 1. Get the original **op1_246.op1** from [Teenage Engineering](https://teenage.engineering/downloads/op-1/original).
-2. [Open the patcher in your browser](https://nicolasfpauly.github.io/transfer/) and drop the unmodified R246 file into the panel. The firmware stays on your computer. For offline use, [download the HTML](https://github.com/nicolasfpauly/transfer/raw/refs/heads/main/patcher/Transfer-2.0.0.html) and open it locally.
+2. [Open the patcher in your browser](https://nicolasfpauly.github.io/transfer.knl/) and drop the unmodified R246 file into the panel. The firmware stays on your computer. For offline use, [download the HTML](https://github.com/nicolasfpauly/transfer.knl/raw/refs/heads/main/patcher/Transfer-2.0.0.html) and open it locally.
 3. Select **Save verified firmware** to download **Transfer-2.0.0-HK27.op1**. The patcher checks both files with SHA-256 and never flashes the device.
 4. Back up your tapes, presets and plugins. Remove any older user-installed copy of `transfer.knl` that could override the bundled one. Make sure the battery is charged. Disconnect USB and wait three seconds. Hold **COM** while switching on the OP-1. Press **1** for the firmware update, connect USB and copy only the verified `.op1` file to the update drive. Eject the drive and follow the on-screen prompts. Do not switch off during the update. See the [TE-Boot guide](https://teenage.engineering/guides/op-1/original/te-boot).
 
 The [bundled plugin](dist/transfer.knl) is also available separately for updates on this USB-enabled build. Start with a short export. Import requires a stopped tape with no clips. Keep the Markers feature enabled.
 
-[Build instructions and USB patch](firmware/) · [Checksums](patcher/SHA256SUMS) · [STRESS512 test tape](#stress-test) · [Legacy Classic 01](https://github.com/nicolasfpauly/transfer/tree/9da3a15e61de6f08b871327425bb90206891dadd)
+[Build instructions and USB patch](firmware/) · [Checksums](patcher/SHA256SUMS) · [STRESS512 test tape](#stress-test) · [Legacy Classic 01](https://github.com/nicolasfpauly/transfer.knl/tree/9da3a15e61de6f08b871327425bb90206891dadd)
 
 ## Build
 
